@@ -1,0 +1,687 @@
+<title>Krónutré</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: one phone-first column (max 760px), sticker-style cards with hard outlines,
+   fixed tab bar at the bottom. The tree is the hero; everything else supports it. */
+:root{
+  --bg:#E6F2FB; --card:#FFFFFF; --soft:#F1EEFF; --ink:#14213D; --muted:#55627F;
+  --outline:#14213D; --violet:#5B4BDB; --on-violet:#FFFFFF; --gold:#FFC533; --on-gold:#14213D;
+  --green:#12875A; --pink:#D6336C; --sky:#2D9CDB; --grid:#DCE5F0;
+  --leaf:#3DBE7B; --hill:#A9E3B8; --trunk:#8A5A3C; --soil:#6B4630;
+  --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600;
+  --display:'Baloo 2','Trebuchet MS',system-ui,sans-serif;
+  --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1630; --card:#1A2547; --soft:#232F5A; --ink:#F2F5FF; --muted:#A9B4D3;
+  --outline:#050916; --violet:#9B8FF8; --on-violet:#0E1630; --gold:#FFC533; --on-gold:#14213D;
+  --green:#3BD496; --pink:#FF7FA3; --sky:#58BBF2; --grid:#2B3763;
+  --leaf:#2FAE6E; --hill:#1F5E45; --trunk:#A9744F; --soil:#4A3223;
+  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0E1630; --card:#1A2547; --soft:#232F5A; --ink:#F2F5FF; --muted:#A9B4D3;
+  --outline:#050916; --violet:#9B8FF8; --on-violet:#0E1630; --gold:#FFC533; --on-gold:#14213D;
+  --green:#3BD496; --pink:#FF7FA3; --sky:#58BBF2; --grid:#2B3763;
+  --leaf:#2FAE6E; --hill:#1F5E45; --trunk:#A9744F; --soil:#4A3223;
+  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:1.45rem;font-weight:800}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+
+.wrap{max-width:760px;margin:0 auto;padding-block:14px 110px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:18px}
+
+/* header */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-family:var(--display);font-weight:800;font-size:1.5rem;display:flex;align-items:center;gap:8px;margin-right:auto}
+.coin{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--gold);color:var(--on-gold);
+  border:2.5px solid var(--outline);font-family:var(--display);font-weight:800;font-size:.8em;line-height:1;flex:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border-radius:999px;border:2.5px solid var(--outline);
+  background:var(--card);font-weight:800}
+.chip[aria-pressed="true"]{background:var(--violet);color:var(--on-violet);box-shadow:3px 3px 0 var(--outline)}
+.chip .av{font-size:1.25rem;line-height:1}
+
+/* buttons */
+.btn{border:2.5px solid var(--outline);border-radius:14px;padding:10px 16px;font-weight:800;background:var(--card);
+  box-shadow:3px 3px 0 var(--outline);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--outline)}
+.btn.primary{background:var(--violet);color:var(--on-violet)}
+.btn.gold{background:var(--gold);color:var(--on-gold)}
+.btn.sm{padding:6px 12px;border-radius:12px;font-size:.9rem;box-shadow:2px 2px 0 var(--outline)}
+.btn.plain{border-color:transparent;box-shadow:none;background:transparent;text-decoration:underline;padding:6px 8px}
+.btn.danger{color:var(--pink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* cards */
+.card{background:var(--card);border:2.5px solid var(--outline);border-radius:22px;box-shadow:5px 5px 0 var(--outline);padding:18px}
+.panel{background:var(--card);border-radius:18px;padding:16px}
+.banner{border:2.5px solid var(--outline);border-radius:18px;padding:12px 14px;background:var(--gold);color:var(--on-gold);
+  display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-weight:700}
+.banner.info{background:var(--soft);color:var(--ink)}
+.section{display:flex;flex-direction:column;gap:12px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:14px;align-items:center}
+.tree{width:100%;height:auto;display:block}
+.total{font-family:var(--display);font-weight:800;font-size:clamp(2rem,9vw,3rem);line-height:1}
+.xpbar,.prog{height:14px;border-radius:999px;border:2.5px solid var(--outline);background:var(--soft);overflow:hidden}
+.xpbar i,.prog i{display:block;height:100%;background:var(--gold);border-right:2.5px solid var(--outline)}
+.prog i{background:var(--leaf)}
+.level{display:flex;align-items:center;gap:8px;font-weight:800}
+@media (max-width:460px){ .hero{grid-template-columns:1fr} .hero .tree{max-width:210px;margin:0 auto} }
+
+/* buckets */
+.split{display:flex;height:18px;border-radius:999px;border:2.5px solid var(--outline);overflow:hidden;background:var(--soft);gap:2px}
+.split i{display:block;height:100%}
+.buckets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:420px){ .buckets{grid-template-columns:1fr} }
+.bucket{background:var(--card);border:2.5px solid var(--outline);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.bucket .nm{display:flex;align-items:center;gap:8px;font-weight:800}
+.sw{width:12px;height:12px;border-radius:4px;flex:none;display:inline-block}
+.bucket .amt{font-family:var(--display);font-weight:800;font-size:1.4rem}
+
+/* goals */
+.goal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center}
+.goal .em{font-size:1.8rem;line-height:1}
+
+/* tx */
+.tx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:2px dashed var(--grid)}
+.tx:first-child{border-top:0}
+.tx .ic{font-size:1.4rem;width:2.2rem;height:2.2rem;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.tx .ttl{font-weight:800;overflow-wrap:anywhere}
+.tx .am{font-weight:800;text-align:right;white-space:nowrap}
+.pos{color:var(--green)} .neg{color:var(--pink)}
+
+/* lessons & badges */
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.lesson{text-align:left;background:var(--card);border:2.5px solid var(--outline);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;
+  box-shadow:3px 3px 0 var(--outline);min-width:0}
+.lesson .em{font-size:1.8rem;line-height:1}
+.lesson.done{background:var(--soft);box-shadow:none}
+.lesson b{display:block}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.badge{border:2.5px solid var(--outline);border-radius:18px;padding:14px 10px;text-align:center;background:var(--card);display:flex;flex-direction:column;gap:4px;align-items:center}
+.badge .em{font-size:2.2rem;line-height:1.1}
+.badge.off{border-style:dashed;opacity:.55}
+.badge.off .em{filter:grayscale(1)}
+
+/* forms */
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label,.lab{font-weight:800;font-size:.95rem}
+input[type=text],input[type=number],input[type=date],input[type=password],select{
+  border:2.5px solid var(--outline);border-radius:12px;padding:9px 12px;background:var(--card);width:100%;min-width:0}
+input[type=range]{width:100%;accent-color:var(--violet)}
+.seg{display:flex;border:2.5px solid var(--outline);border-radius:14px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--card);padding:9px 6px;font-weight:800;border-left:2.5px solid var(--outline)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--violet);color:var(--on-violet)}
+.picks{display:flex;gap:8px;flex-wrap:wrap}
+.pick{border:2.5px solid var(--outline);border-radius:12px;background:var(--card);padding:6px 10px;font-weight:700}
+.pick[aria-pressed="true"]{background:var(--gold);color:var(--on-gold)}
+.pick.av{font-size:1.4rem;padding:4px 8px}
+.err{color:var(--pink);font-weight:800}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+
+/* modal */
+#modal{position:fixed;inset:0;z-index:50;background:rgba(10,16,36,.6);display:flex;align-items:flex-end;justify-content:center;
+  padding:env(safe-area-inset-top,0px) max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px))}
+.sheet{background:var(--bg);border:2.5px solid var(--outline);border-bottom:0;border-radius:24px 24px 0 0;width:100%;max-width:560px;
+  max-height:92%;overflow:auto;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+@media (min-width:640px){ #modal{align-items:center} .sheet{border-bottom:2.5px solid var(--outline);border-radius:24px;box-shadow:6px 6px 0 var(--outline)} }
+.x{border:2.5px solid var(--outline);background:var(--card);border-radius:50%;width:36px;height:36px;font-weight:800;flex:none}
+.opt{display:block;width:100%;text-align:left;border:2.5px solid var(--outline);border-radius:14px;background:var(--card);padding:11px 14px;font-weight:700}
+.opt.ok{background:var(--leaf);color:#0B2A1B}
+.opt.no{border-style:dashed;opacity:.6}
+
+/* tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:2.5px solid var(--outline);
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
+  display:flex;justify-content:center}
+.tabbar div{display:flex;width:100%;max-width:560px}
+.tabbar button{flex:1;border:0;background:transparent;padding:6px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:1px;
+  font-weight:800;font-size:.78rem;color:var(--muted)}
+.tabbar button span{font-size:1.35rem;line-height:1.1}
+.tabbar button[aria-current="page"]{background:var(--violet);color:var(--on-violet)}
+
+/* chart */
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.chart text{font-family:var(--body);font-size:12px;fill:var(--muted)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 10px;font-size:.82rem;font-weight:700;white-space:nowrap;z-index:2}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-weight:700;font-size:.9rem}
+.legend span{display:flex;align-items:center;gap:6px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--grid)}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(2rem,9vw,3rem);line-height:1.05}
+.stat{background:var(--soft);border-radius:14px;padding:10px 12px;min-width:0}
+.stat b{font-family:var(--display);font-size:1.25rem;display:block}
+
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--bg);
+  padding:10px 16px;border-radius:14px;font-weight:800;max-width:calc(100% - 32px);text-align:center}
+.drop{position:fixed;top:-40px;z-index:70;pointer-events:none;animation:fall 1.5s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){ .drop{display:none} .btn{transition:none} }
+</style>
+
+<div class="wrap" id="app"><p class="muted">Sæki gögn…</p></div>
+<nav class="tabbar" id="tabs" aria-label="Aðalvalmynd" hidden></nav>
+<div id="modal" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>{const n=Number(x);return Number.isFinite(n)?n:0};
+const dots=n=>Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const kr=n=>(Math.round(n)<0?'−':'')+dots(n)+' kr.';
+const skr=n=>(Math.round(n)<0?'−':'+')+dots(n)+' kr.';
+const short=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.',',')+' m.kr.':n>=1000?Math.round(n/1000)+' þ.kr.':Math.round(n)+' kr.';
+const pct=n=>String(Math.round(n*10)/10).replace('.',',')+'%';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const MON=['jan.','feb.','mars','apríl','maí','júní','júlí','ágúst','sept.','okt.','nóv.','des.'];
+const fdate=d=>{const[y,m,dd]=String(d).split('-').map(Number);return dd+'. '+(MON[m-1]||'')+' '+y};
+const monthsBetween=(a,b)=>{const[ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return (by-ay)*12+(bm-am)};
+const one=n=>n%10===1&&n%100!==11;
+const uid=()=>Math.random().toString(36).slice(2,10);
+
+/* ---------- content ---------- */
+const B={
+  veski:{n:'Veski',d:'Peningar til að nota',e:'👛',c:'--c1'},
+  spar:{n:'Sparireikningur',d:'Laus sparnaður með vöxtum',e:'🐷',c:'--c2'},
+  framtid:{n:'Framtíðarreikningur',d:'Bundinn til 18 ára',e:'🔒',c:'--c3'},
+  sjodir:{n:'Sjóðir og hlutabréf',d:'Langtímafjárfesting sem sveiflast',e:'📈',c:'--c4'}
+};
+const BK=Object.keys(B);
+const CAT_IN={vasa:['🪙','Vasapeningar'],gjof:['🎁','Gjöf'],vinna:['💼','Vinna'],ferming:['🎉','Fermingarpeningar'],dosir:['♻️','Dósir og flöskur'],annad:['✨','Annað']};
+const CAT_OUT={nammi:['🍬','Nammi og snarl'],leikir:['🎮','Leikir og dót'],fot:['👕','Föt'],gaman:['🎬','Skemmtun'],gjafir:['🎁','Gjafir'],annad:['✨','Annað']};
+const AV=['🦊','🐳','🐴','🐑','🦭','🦄','🐱','🐶','🐻‍❄️','🦖','🐙','🦉'];
+const GOAL_E=['🚲','🎮','📱','⚽','🎸','🎿','📚','🧸','✈️','🎁'];
+const STAGES=['Fræ','Spíra','Græðlingur','Ungt tré','Stórt tré','Gulltré'];
+const ST=[0,1000,10000,50000,250000,1000000];
+const LEVELS=[[0,1,'Þorskur'],[100,5,'Höfrungur'],[300,10,'Loðna'],[600,50,'Krabbi'],[1000,100,'Hrognkelsi']];
+const LESSONS=[
+ {id:'vextir',e:'🏦',t:'Hvað eru vextir?',p:'Þegar þú geymir peninga í banka fær bankinn að nota þá á meðan. Í staðinn borgar bankinn þér smá aukalega. Það heita vextir. Ef þú átt 10.000 kr. á reikningi með 5% vöxtum færðu 500 kr. í vexti á einu ári, án þess að gera neitt!',
+  q:[['Þú átt 10.000 kr. á reikningi með 5% vöxtum. Hvað færðu í vexti á einu ári?','500 kr.','50 kr.','5.000 kr.']]},
+ {id:'vaxtavextir',e:'⛄',t:'Vaxtavextir: snjóboltinn',p:'Vextirnir sem þú færð leggjast ofan á peningana þína. Næsta ár færðu vexti af öllu saman, líka af gömlu vöxtunum. Það kallast vaxtavextir. Þetta er eins og snjóbolti sem rúllar niður brekku: hann stækkar hægt fyrst en svo sífellt hraðar. Þess vegna borgar sig að byrja snemma og sýna þolinmæði.',
+  q:[['Hvað gerir vaxtavexti svona öfluga?','Þú færð vexti af vöxtunum','Bankinn gefur gjafir','Peningarnir eru geymdir í snjó'],['Hvenær er best að byrja að spara?','Sem fyrst','Þegar ég verð 40 ára','Aldrei']]},
+ {id:'verdbolga',e:'🍦',t:'Verðbólga: af hverju hækkar ísinn?',p:'Hlutir verða smám saman dýrari. Ís sem kostaði 500 kr. kostar kannski 520 kr. ári seinna. Þetta heitir verðbólga. Hún þýðir að hver króna kaupir aðeins minna en áður. Peningar undir koddanum vaxa ekki neitt, svo verðbólgan nagar þá hægt og rólega. Þess vegna viljum við að sparnaðurinn vaxi hraðar en verðbólgan.',
+  q:[['Hvað gerist við 1.000 kr. sem liggja undir koddanum í mörg ár?','Þær kaupa minna en áður','Þær verða að 2.000 kr.','Ekkert breytist']]},
+ {id:'verdtrygging',e:'🛡️',t:'Verðtryggt eða óverðtryggt?',p:'Á Íslandi eru til tvenns konar sparireikningar. Verðtryggður reikningur hækkar í takt við verðbólguna og bætir svo litlum vöxtum ofan á. Þannig halda peningarnir verðgildi sínu. Óverðtryggður reikningur er með hærri vexti en fylgir ekki verðbólgunni. Hvor er betri fer eftir því hvað verðbólgan er mikil.',
+  q:[['Hvað gerir verðtryggður reikningur?','Hann fylgir verðbólgunni','Hann er tryggður gegn þjófum','Hann borgar enga vexti']]},
+ {id:'tharfir',e:'🧥',t:'Þarfir og langanir',p:'Þörf er eitthvað sem þú verður að hafa, eins og matur, föt og húsaskjól. Löngun er eitthvað sem er gaman að eiga, eins og nýr tölvuleikur eða nammi. Það er allt í lagi að eyða í langanir! Góð regla er samt að bíða í nokkra daga áður en þú kaupir. Ef þig langar enn í hlutinn eftir viku er hann líklega þess virði.',
+  q:[['Hvað af þessu er þörf?','Vetrarúlpa','Nýr tölvuleikur','Bland í poka']]},
+ {id:'hlutabref',e:'🏢',t:'Hlutabréf: biti í fyrirtæki',p:'Þegar þú kaupir hlutabréf eignast þú pínulítinn hluta í fyrirtæki. Ef fyrirtækinu gengur vel verður hluturinn þinn verðmætari og stundum færðu borgaðan arð. Ef illa gengur getur hluturinn lækkað í verði. Íslensk hlutabréf eru keypt og seld í Kauphöllinni. Verðið sveiflast upp og niður á hverjum degi og það er alveg eðlilegt.',
+  q:[['Hvað er hlutabréf?','Lítill hluti í fyrirtæki','Lán frá bankanum','Bréf frá ömmu']]},
+ {id:'sjodir',e:'🧺',t:'Sjóðir: ekki öll eggin í sömu körfu',p:'Ef þú átt bara hlutabréf í einu fyrirtæki og því gengur illa getur þú tapað miklu. Í sjóði leggja margir saman peninga og kaupa í mörgum fyrirtækjum í einu. Vísitölusjóður kaupir til dæmis í öllum stærstu fyrirtækjunum. Þá skiptir minna máli þótt einu þeirra gangi illa. Þetta heitir áhættudreifing.',
+  q:[['Af hverju er gott að dreifa áhættunni?','Þá skiptir minna máli þótt einu fyrirtæki gangi illa','Þá hækkar allt alltaf','Þá þarf ekki að spara'],['Sjóðurinn þinn lækkaði í verði í þessum mánuði. Hvað er skynsamlegt?','Halda ró sinni, sveiflur eru eðlilegar','Selja allt strax','Hætta að spara']]},
+ {id:'framtid',e:'🔒',t:'Framtíðarreikningur',p:'Framtíðarreikningur er sérstakur sparireikningur fyrir börn hjá íslenskum bönkum. Peningarnir eru bundnir þangað til þú verður 18 ára. Í staðinn færðu oftast betri vexti en á venjulegum reikningi. Margir leggja fermingarpeningana sína þar inn. Þegar þú verður 18 ára bíður þín sjóður sem hefur vaxið í mörg ár.',
+  q:[['Hvenær losna peningarnir á framtíðarreikningi?','Þegar þú verður 18 ára','Um næstu jól','Eftir eina viku']]},
+ {id:'skattur',e:'🧾',t:'Skattur af vöxtum',p:'Vextir og ávöxtun eru tekjur og af þeim er borgaður skattur sem heitir fjármagnstekjuskattur. Hann er 22%. Góðu fréttirnar eru að fyrstu 300.000 krónurnar sem þú færð í vexti á ári eru skattfrjálsar. Bankinn sér um að reikna skattinn og skila honum til ríkisins. Skatturinn fer svo í skóla, spítala og vegi. (Reglurnar geta breyst. Nýjustu tölur eru á skatturinn.is.)',
+  q:[['Hvað heitir skatturinn af vöxtum?','Fjármagnstekjuskattur','Nammiskattur','Vegaskattur']]},
+ {id:'sedlabanki',e:'🏛️',t:'Seðlabankinn og stýrivextir',p:'Seðlabanki Íslands er banki bankanna. Hann ákveður stýrivexti, sem hafa áhrif á alla aðra vexti í landinu. Þegar verðbólgan er of mikil hækkar Seðlabankinn vextina. Þá borgar sig betur að spara og fólk eyðir minna, svo verðið hættir að hækka eins hratt. Markmið Seðlabankans er að verðbólgan sé um 2,5% á ári.',
+  q:[['Hvað gerir Seðlabankinn oftast þegar verðbólgan er of mikil?','Hækkar vexti','Prentar nammi','Lokar búðum']]},
+ {id:'lifeyrir',e:'💼',t:'Fyrsta vinnan og lífeyrissjóður',p:'Þegar þú færð fyrstu launin, til dæmis í unglingavinnunni, sérðu á launaseðlinum að hluti launanna fer í skatt. Frá 16 ára aldri fer líka hluti í lífeyrissjóð. Það er sparnaður fyrir efri árin. Þú getur líka valið viðbótarsparnað sem kallast séreign. Þá leggur þú 2–4% af laununum fyrir og vinnuveitandinn bætir 2% við. Það er eins og launahækkun sem fer beint í sparnað!',
+  q:[['Hvað gerist ef þú velur séreignarsparnað?','Vinnuveitandinn bætir við sparnaðinn þinn','Launin lækka um helming','Ekkert']]},
+ {id:'regla72',e:'✖️',t:'Reglan um 72',p:'Viltu vita hvað það tekur langan tíma að tvöfalda peningana? Deildu 72 með vöxtunum. Með 6% vöxtum tekur það um 12 ár, því 72 ÷ 6 = 12. Með 3% vöxtum tekur það 24 ár. Prófaðu þetta í Tímavélinni!',
+  q:[['Hvað tekur um það bil langan tíma að tvöfalda peninga með 8% ávöxtun?','9 ár','2 ár','72 ár']]}
+];
+const total=k=>BK.reduce((s,b)=>s+num(k.buckets[b]),0);
+const BADGES=[
+ ['🌱','Fyrsta færslan','Skráðu fyrstu færsluna',k=>k.tx.length>0],
+ ['🐷','Sparnaður hafinn','Leggðu inn á sparnað',k=>k.buckets.spar+k.buckets.framtid+k.buckets.sjodir>0],
+ ['💰','Tíu þúsund','Eigðu 10.000 kr. samtals',k=>total(k)>=10000],
+ ['🏔️','Hundrað þúsund','Eigðu 100.000 kr. samtals',k=>total(k)>=100000],
+ ['⛄','Vaxtasafnari','Sæktu vexti þrisvar sinnum',k=>k.ic>=3],
+ ['📈','Fjárfestir','Eigðu í sjóðum eða hlutabréfum',k=>k.buckets.sjodir>0],
+ ['🧺','Eggin í mörgum körfum','Eigðu peninga á þremur stöðum',k=>BK.filter(b=>k.buckets[b]>0).length>=3],
+ ['🎯','Markmiði náð','Náðu sparnaðarmarkmiði',k=>k.goals.some(g=>g.done)],
+ ['♻️','Dósasafnari','Fáðu tekjur af dósum og flöskum',k=>k.tx.some(t=>t.cat==='dosir')],
+ ['🚀','Tímaflakkari','Prófaðu Tímavélina',k=>!!k.flags.timavel],
+ ['📚','Fróðleiksfús','Kláraðu þrjár lexíur',k=>Object.keys(k.lessons).length>=3],
+ ['🎓','Fjármálasnillingur','Kláraðu allar lexíurnar',k=>LESSONS.every(l=>k.lessons[l.id])]
+];
+
+/* ---------- state & storage ---------- */
+const S={kids:{},cfg:{rates:{spar:4,framtid:6,sjodir:7,verdbolga:4},pin:''},cur:null,tab:'heim',parent:false,loaded:false,failed:false,
+  sim:{start:null,monthly:2000,years:10,rate:null,infl:false},draft:null};
+let db=null; const pending={}, chain={};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+function normKid(r){
+  r=r||{}; const k={name:String(r.name||'Barn').slice(0,30),avatar:AV.includes(r.avatar)?r.avatar:AV[0],birthYear:num(r.birthYear)||null,demo:!!r.demo,
+    buckets:{},tx:[],goals:[],xp:num(r.xp),lessons:{},flags:{},ic:num(r.ic),lastInterest:/^\d{4}-\d{2}$/.test(r.lastInterest)?r.lastInterest:today().slice(0,7),hist:[],lastSaveXp:String(r.lastSaveXp||'')};
+  BK.forEach(b=>k.buckets[b]=num(r.buckets&&r.buckets[b]));
+  (Array.isArray(r.tx)?r.tx:[]).slice(0,300).forEach(t=>{ if(!t)return; const dl={}; BK.forEach(b=>{if(t.dl&&num(t.dl[b]))dl[b]=num(t.dl[b])});
+    k.tx.push({id:String(t.id||uid()),d:/^\d{4}-\d{2}-\d{2}$/.test(t.d)?t.d:today(),type:String(t.type||'in'),amt:num(t.amt),dl,cat:String(t.cat||''),note:String(t.note||'').slice(0,80)})});
+  (Array.isArray(r.goals)?r.goals:[]).slice(0,12).forEach(g=>{if(g)k.goals.push({id:String(g.id||uid()),name:String(g.name||'').slice(0,40),emoji:GOAL_E.includes(g.emoji)?g.emoji:'🎁',target:Math.max(1,num(g.target)),done:!!g.done})});
+  if(r.lessons)LESSONS.forEach(l=>{if(r.lessons[l.id])k.lessons[l.id]=true});
+  if(r.flags&&r.flags.timavel)k.flags.timavel=true;
+  (Array.isArray(r.hist)?r.hist:[]).slice(-400).forEach(h=>{if(h&&/^\d{4}-\d{2}-\d{2}$/.test(h.d))k.hist.push({d:h.d,t:num(h.t)})});
+  return k;
+}
+function normCfg(r){ r=r||{}; const d=S.cfg.rates, x=r.rates||{}, c=v=>Math.min(30,Math.max(0,num(v)));
+  return {rates:{spar:x.spar==null?d.spar:c(x.spar),framtid:x.framtid==null?d.framtid:c(x.framtid),sjodir:x.sjodir==null?d.sjodir:c(x.sjodir),verdbolga:x.verdbolga==null?d.verdbolga:c(x.verdbolga)},pin:/^\d{4}$/.test(r.pin)?r.pin:''} }
+
+function persist(path,data){
+  if(!db){ lsSet('kt:'+path,data===null?'':JSON.stringify(data)); if(path.startsWith('kids/'))lsSet('kt:ids',JSON.stringify(Object.keys(S.kids))); return }
+  const body=data===null?null:JSON.parse(JSON.stringify(data));
+  pending[path]=(pending[path]||0)+1;
+  chain[path]=(chain[path]||Promise.resolve()).then(()=>body===null?db.doc(path).delete():db.doc(path).set(body))
+    .catch(()=>toast('Ekki tókst að vista. Athugaðu hvort þú hafir leyfi til að breyta.'))
+    .then(()=>{pending[path]--});
+}
+const saveKid=id=>persist('kids/'+id,S.kids[id]);
+const saveCfg=()=>persist('config/main',S.cfg);
+
+async function boot(){
+  window.addEventListener('hashchange',route); route(true);
+  S.cur=lsGet('kt:cur');
+  let d=null;
+  if(window.claude&&typeof window.claude.use==='function'){ try{d=await window.claude.use('db')}catch(e){d=null} }
+  if(!d){ // no shared store in this view: keep data in this browser
+    try{ JSON.parse(lsGet('kt:ids')||'[]').forEach(id=>{const r=lsGet('kt:kids/'+id); if(r)S.kids[id]=normKid(JSON.parse(r))}); const c=lsGet('kt:config/main'); if(c)S.cfg=normCfg(JSON.parse(c)) }catch(e){}
+    S.loaded=true; S.local=true; render(); return;
+  }
+  db=d; let gotK=false,gotC=false;
+  const timer=setTimeout(()=>{ if(!S.loaded){S.failed=true;render()} },10000);
+  const done=()=>{ if(gotK&&gotC&&!S.loaded){S.loaded=true;S.failed=false;clearTimeout(timer)} if(S.loaded)render() };
+  db.collection('kids').onSnapshot(snap=>{
+    const seen={};
+    snap.docs.forEach(doc=>{ seen[doc.id]=1; if(!pending['kids/'+doc.id])S.kids[doc.id]=normKid(doc.data()) });
+    Object.keys(S.kids).forEach(id=>{ if(!seen[id]&&!pending['kids/'+id])delete S.kids[id] });
+    gotK=true; done();
+  },()=>{ if(!S.loaded){S.failed=true;clearTimeout(timer);render()} });
+  db.doc('config/main').onSnapshot(snap=>{ if(snap.exists&&!pending['config/main'])S.cfg=normCfg(snap.data()); gotC=true; done() },
+    ()=>{ gotC=true; done() });
+}
+function route(silent){ const h=location.hash.slice(1); S.tab=['heim','peningar','timavel','laera','merki'].includes(h)?h:'heim'; if(silent!==true){render();window.scrollTo(0,0)} }
+const kid=()=>S.kids[S.cur];
+
+/* ---------- game logic ---------- */
+function level(xp){ let i=0; LEVELS.forEach((l,j)=>{if(xp>=l[0])i=j}); const nx=LEVELS[i+1]; return {i,coin:LEVELS[i][1],name:LEVELS[i][2],next:nx?nx[0]:null,base:LEVELS[i][0]} }
+function stage(t){ let s=0; ST.forEach((v,i)=>{if(t>=v)s=i}); return s }
+function snap(k){ const t=total(k),d=today(),l=k.hist[k.hist.length-1]; if(l&&l.d===d)l.t=t; else k.hist.push({d,t}); if(k.hist.length>400)k.hist.shift() }
+// Run a change on the current child, then celebrate anything it unlocked and save.
+function mutate(fn){
+  const id=S.cur,k=S.kids[id]; if(!k)return;
+  const before=BADGES.map(b=>b[3](k)), lv=level(k.xp).i;
+  const msg=fn(k); const msgs=msg?[msg]:[];
+  const liquid=k.buckets.veski+k.buckets.spar;
+  k.goals.forEach(g=>{ if(!g.done&&liquid>=g.target){g.done=true;k.xp+=100;msgs.push('Markmiði náð: '+g.name+'! +100 XP');rain('🎯')} });
+  snap(k);
+  BADGES.forEach((b,i)=>{ if(!before[i]&&b[3](k))msgs.push('Nýtt merki: '+b[0]+' '+b[1]) });
+  const nl=level(k.xp); if(nl.i>lv)msgs.push('Nýtt stig: '+nl.name+'!');
+  saveKid(id); render(); if(msgs.length)toast(msgs.join(' · '));
+}
+function addTx(k,t){ t.id=uid(); for(const b in t.dl)k.buckets[b]=num(k.buckets[b])+t.dl[b]; k.tx.unshift(t); if(k.tx.length>300)k.tx.pop() }
+function saveXp(k){ if(k.lastSaveXp!==today()){k.lastSaveXp=today();k.xp+=15;return 'Vel gert að spara! +15 XP'} return '' }
+function pendingInterest(k){
+  const m=Math.min(12,Math.max(0,monthsBetween(k.lastInterest,today().slice(0,7)))); const out={m,spar:0,framtid:0};
+  if(m>0)['spar','framtid'].forEach(b=>{ out[b]=Math.round(Math.max(0,k.buckets[b])*(Math.pow(1+S.cfg.rates[b]/1200,m)-1)) });
+  out.sum=out.spar+out.framtid; return out;
+}
+const age=k=>k.birthYear?new Date().getFullYear()-k.birthYear:null;
+
+/* ---------- drawing ---------- */
+function tree(s){
+  const gx=120,gy=176,o='var(--outline)'; let h=`<svg class="tree" viewBox="0 0 240 212" role="img" aria-label="Tréð þitt: ${STAGES[s]}"><ellipse cx="120" cy="190" rx="108" ry="20" fill="var(--hill)" stroke="${o}" stroke-width="2.5"/>`;
+  if(s===0) h+=`<ellipse cx="120" cy="180" rx="26" ry="9" fill="var(--soil)"/><ellipse cx="120" cy="172" rx="9" ry="6.5" fill="var(--trunk)" stroke="${o}" stroke-width="2.5"/>`;
+  else if(s===1) h+=`<path d="M120 182 V150" stroke="${o}" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M120 182 V150" stroke="var(--leaf)" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <ellipse cx="106" cy="146" rx="15" ry="8" transform="rotate(-25 106 146)" fill="var(--leaf)" stroke="${o}" stroke-width="2.5"/><ellipse cx="134" cy="146" rx="15" ry="8" transform="rotate(25 134 146)" fill="var(--leaf)" stroke="${o}" stroke-width="2.5"/>`;
+  else{
+    const th=20+s*11,tw=8+s*3,R=16+s*6,cy=gy-th-R*.5;
+    const bl=[[0,0,R],[-R*.75,R*.3,R*.72],[R*.75,R*.3,R*.72],[-R*.4,-R*.55,R*.68],[R*.4,-R*.55,R*.68]];
+    h+=`<rect x="${gx-tw/2-2.5}" y="${gy-th}" width="${tw+5}" height="${th+10}" rx="${tw/3}" fill="${o}"/>`;
+    bl.forEach(([x,y,r])=>h+=`<circle cx="${gx+x}" cy="${cy+y}" r="${r+2.5}" fill="${o}"/>`);
+    h+=`<rect x="${gx-tw/2}" y="${gy-th}" width="${tw}" height="${th+7.5}" rx="${tw/3}" fill="var(--trunk)"/>`;
+    bl.forEach(([x,y,r])=>h+=`<circle cx="${gx+x}" cy="${cy+y}" r="${r}" fill="var(--leaf)"/>`);
+    [[-.5,.1],[.45,.25],[0,-.5],[-.1,.5],[.75,-.1],[-.85,.4],[.4,-.75],[-.45,-.65]].slice(0,(s-1)*2).forEach(([x,y])=>
+      h+=`<circle cx="${gx+x*R}" cy="${cy+y*R}" r="7" fill="var(--gold)" stroke="${o}" stroke-width="2"/>`);
+    if(s===5)[[40,40],[200,56],[188,120],[52,112]].forEach(([x,y])=>h+=`<path d="M${x} ${y-9}l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="var(--gold)" stroke="${o}" stroke-width="1.5"/>`);
+  }
+  return h+'</svg>';
+}
+function niceMax(v){ if(v<=0)return 1000; const p=Math.pow(10,Math.floor(Math.log10(v))); for(const m of [1,2,2.5,4,5,8,10]) if(m*p>=v)return m*p; return 10*p }
+// Area chart. series: [{name,color,values}], stacked in order. labels: tooltip title per point. ticks: [{i,text}].
+function drawChart(el,{labels,series,ticks}){
+  const W=Math.max(260,el.clientWidth||600),H=230,L=62,R=14,T=12,Bm=26,n=labels.length;
+  const tops=series.map((s,si)=>s.values.map((v,i)=>series.slice(0,si+1).reduce((a,q)=>a+q.values[i],0)));
+  const ymax=niceMax(Math.max(...tops[tops.length-1])), x=i=>L+(W-L-R)*(n>1?i/(n-1):0), y=v=>T+(H-T-Bm)*(1-v/ymax);
+  let h=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Línurit">`;
+  for(let g=0;g<=4;g++){const v=ymax*g/4; h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${short(v)}</text>`}
+  series.forEach((s,si)=>{ const up=tops[si], lo=si?tops[si-1]:up.map(()=>0);
+    const d='M'+up.map((v,i)=>x(i)+' '+y(v)).join('L')+'L'+lo.map((v,i)=>x(i)+' '+y(v)).reverse().join('L')+'Z';
+    h+=`<path d="${d}" fill="var(${s.color})" fill-opacity="${series.length>1?.9:.22}" stroke="none"/><path d="M${up.map((v,i)=>x(i)+' '+y(v)).join('L')}" fill="none" stroke="${series.length>1?'var(--card)':'var('+s.color+')'}" stroke-width="${series.length>1?2:2.5}" stroke-linejoin="round"/>` });
+  if(series.length===1)h+=`<circle cx="${x(n-1)}" cy="${y(tops[0][n-1])}" r="5" fill="var(${series[0].color})" stroke="var(--card)" stroke-width="2"/>`;
+  ticks.forEach((t,j)=>h+=`<text x="${x(t.i)}" y="${H-7}" text-anchor="${j===0?'start':j===ticks.length-1?'end':'middle'}">${esc(t.text)}</text>`);
+  h+=`<line class="cx" x1="0" x2="0" y1="${T}" y2="${H-Bm}" stroke="var(--ink)" stroke-width="1.5" visibility="hidden"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-Bm}" fill="transparent" class="hit"/></svg><div class="tip" hidden></div>`;
+  el.innerHTML=h;
+  const hit=el.querySelector('.hit'),cx=el.querySelector('.cx'),tip=el.querySelector('.tip');
+  const move=e=>{ const r=el.querySelector('svg').getBoundingClientRect(), px=(e.clientX-r.left)*W/r.width; let i=Math.round((px-L)/(W-L-R)*(n-1)); i=Math.max(0,Math.min(n-1,i));
+    cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.setAttribute('visibility','visible');
+    tip.textContent=''; const b=document.createElement('div'); b.textContent=labels[i]; tip.appendChild(b);
+    series.forEach(s=>{const r2=document.createElement('div'); r2.textContent=(series.length>1?s.name+': ':'')+kr(s.values[i]); tip.appendChild(r2)});
+    if(series.length>1){const r3=document.createElement('div'); r3.textContent='Samtals: '+kr(tops[tops.length-1][i]); tip.appendChild(r3)}
+    tip.hidden=false; const sx=x(i)*r.width/W, tw=tip.offsetWidth; tip.style.left=Math.max(0,Math.min(r.width-tw,sx>r.width/2?sx-tw-10:sx+10))+'px' };
+  hit.addEventListener('pointermove',move); hit.addEventListener('pointerdown',move);
+  hit.addEventListener('pointerleave',()=>{cx.setAttribute('visibility','hidden');tip.hidden=true});
+}
+
+/* ---------- views ---------- */
+function render(){
+  const app=$('#app'), tabs=$('#tabs');
+  if(S.failed){ app.innerHTML=head()+`<div class="card section"><h2>Ekki tókst að sækja gögnin</h2><p>Lokaðu síðunni og opnaðu hana aftur eftir smástund.</p></div>`; tabs.hidden=true; return }
+  if(!S.loaded){ app.innerHTML=head()+`<p class="muted">Sæki gögn…</p>`; tabs.hidden=true; return }
+  const ids=Object.keys(S.kids).sort((a,b)=>S.kids[a].name.localeCompare(S.kids[b].name,'is'));
+  if(!S.kids[S.cur])S.cur=ids[0]||null;
+  if(!S.cur){ tabs.hidden=true; app.innerHTML=head()+`<div class="card section"><div class="hero"><div>${tree(3)}</div><div class="section">
+      <h2>Velkomin í Krónutré</h2><p>Hér sjá krakkarnir peningana sína vaxa eins og tré. Þau skrá tekjur og eyðslu, safna vöxtum, setja sér markmið og læra um vexti, verðbólgu og fjárfestingar á íslensku.</p>
+      <div class="row"><button class="btn primary" data-a="parent">Bæta við barni</button><button class="btn" data-a="demo">Skoða sýnidæmi</button></div></div></div></div>`; return }
+  tabs.hidden=false;
+  tabs.innerHTML='<div>'+[['heim','🌳','Heim'],['peningar','💰','Peningar'],['timavel','🚀','Tímavél'],['laera','🎓','Læra'],['merki','🏆','Merki']]
+    .map(t=>`<button data-a="tab" data-v="${t[0]}" ${S.tab===t[0]?'aria-current="page"':''}><span aria-hidden="true">${t[1]}</span>${t[2]}</button>`).join('')+'</div>';
+  const k=kid();
+  app.innerHTML=head(ids)+({heim:vHeim,peningar:vPeningar,timavel:vTimavel,laera:vLaera,merki:vMerki}[S.tab])(k);
+  if(S.tab==='heim')chartHist(k);
+  if(S.tab==='timavel')updateSim();
+}
+function head(ids){
+  return `<header class="top"><div class="logo"><span class="coin" aria-hidden="true">kr</span>Krónutré</div>
+    <div class="chips">${(ids||[]).map(id=>`<button class="chip" data-a="kid" data-v="${esc(id)}" aria-pressed="${id===S.cur}"><span class="av" aria-hidden="true">${S.kids[id].avatar}</span>${esc(S.kids[id].name)}</button>`).join('')}</div>
+    ${S.loaded?`<button class="btn sm" data-a="parent">${S.parent?'⚙️ Stillingar':'🔐 Foreldrar'}</button>`:''}</header>`;
+}
+function vHeim(k){
+  const t=total(k),s=stage(t),lv=level(k.xp),pi=pendingInterest(k),r=S.cfg.rates;
+  const nextS=ST[s+1], sp=nextS?Math.min(100,(t-ST[s])/(nextS-ST[s])*100):100, xp=lv.next?Math.min(100,(k.xp-lv.base)/(lv.next-lv.base)*100):100;
+  const rate={veski:0,spar:r.spar,framtid:r.framtid,sjodir:r.sjodir};
+  const fut=BK.reduce((a,b)=>a+Math.max(0,k.buckets[b])*Math.pow(1+rate[b]/100,10),0);
+  const liquid=k.buckets.veski+k.buckets.spar;
+  return `
+  ${k.demo?`<div class="banner info"><span>Þetta er sýnidæmi með tilbúnum tölum. Foreldrar bæta við alvöru börnum undir „Foreldrar“.</span></div>`:''}
+  ${S.local?`<div class="banner info"><span class="small">Gögnin eru geymd í þessum vafra eingöngu.</span></div>`:''}
+  ${pi.sum>0?`<div class="banner"><span>⛄ Vextir fyrir ${pi.m} ${pi.m===1?'mánuð':'mánuði'} bíða þín: <span class="num">${skr(pi.sum)}</span></span><button class="btn sm" data-a="interest">Sækja vextina</button></div>`:''}
+  <section class="card hero">
+    <div>${tree(s)}</div>
+    <div class="section">
+      <div><div class="muted small" style="font-weight:800">${esc(k.name)} á samtals</div><div class="total num">${kr(t)}</div></div>
+      <div><div class="spread small"><b>Tréð: ${STAGES[s]}</b><span class="muted num">${nextS?'Næst: '+STAGES[s+1]+' við '+kr(nextS):'Hæsta stig!'}</span></div><div class="prog" aria-hidden="true"><i style="width:${sp}%"></i></div></div>
+      <div><div class="spread small"><span class="level"><span class="coin" aria-hidden="true">${lv.coin}</span>Stig: ${lv.name}</span><span class="muted num">${k.xp} XP${lv.next?' / '+lv.next:''}</span></div><div class="xpbar" aria-hidden="true"><i style="width:${xp}%"></i></div></div>
+      <div class="row"><button class="btn primary" data-a="newtx">+ Skrá færslu</button></div>
+    </div>
+  </section>
+  <section class="section">
+    <h2>Hvar eru peningarnir?</h2>
+    ${t>0?`<div class="split" aria-hidden="true">${BK.filter(b=>k.buckets[b]>0).map(b=>`<i style="flex:${k.buckets[b]} 0 0;background:var(${B[b].c})"></i>`).join('')}</div>`:''}
+    <div class="buckets">${BK.map(b=>`<div class="bucket"><div class="nm"><span class="sw" style="background:var(${B[b].c})"></span><span aria-hidden="true">${B[b].e}</span>${B[b].n}</div>
+      <div class="amt num">${kr(k.buckets[b])}</div><div class="muted small">${B[b].d}${b==='veski'?'':' · '+(b==='sjodir'?'vænt ávöxtun ':'vextir ')+pct(rate[b])}</div></div>`).join('')}</div>
+  </section>
+  <section class="section">
+    <div class="spread"><h2>Markmið</h2><button class="btn sm" data-a="newgoal">+ Nýtt markmið</button></div>
+    ${k.goals.length?`<div class="panel section">${k.goals.map(g=>{const p=Math.min(100,Math.max(0,liquid)/g.target*100);return `<div class="goal"><span class="em" aria-hidden="true">${g.emoji}</span><div>
+      <div class="spread"><b>${esc(g.name)}</b><span class="small num">${g.done?'Markmiði náð! 🎉':kr(Math.min(liquid,g.target))+' af '+kr(g.target)}</span></div>
+      <div class="prog" aria-hidden="true"><i style="width:${g.done?100:p}%"></i></div>
+      <div class="spread small muted"><span>${g.done?'':'Vantar '+kr(Math.max(0,g.target-liquid))}</span><button class="btn plain sm" data-a="delgoal" data-v="${esc(g.id)}">Fjarlægja</button></div></div></div>`}).join('')}
+      <p class="small muted">Markmið miðast við það sem er í Veski og á Sparireikningi.</p></div>`
+     :`<p class="muted">Langar þig í eitthvað sérstakt? Settu þér markmið og fylgstu með þér nálgast það.</p>`}
+  </section>
+  <section class="section">
+    <h2>Svona hafa peningarnir vaxið</h2>
+    <div class="panel">${k.hist.length>1?`<div class="chart" id="histChart"></div>`:`<p class="muted">Hér birtist línurit þegar þú hefur notað Krónutré í nokkra daga.</p>`}</div>
+  </section>
+  <section class="card section" style="background:var(--soft)">
+    <h3>🚀 Kíktu inn í framtíðina</h3>
+    <p>Ef þú snertir ekki peningana í 10 ár gætu þeir orðið um <b class="num">${kr(fut)}</b> Þar af eru <b class="num">${kr(fut-t)}</b> sem peningarnir búa til sjálfir.</p>
+    <div><button class="btn gold" data-a="tab" data-v="timavel">Opna Tímavélina</button></div>
+  </section>`;
+}
+function chartHist(k){ const el=$('#histChart'); if(!el)return; const h=k.hist, n=h.length;
+  drawChart(el,{labels:h.map(p=>fdate(p.d)),series:[{name:'Samtals',color:'--c1',values:h.map(p=>Math.max(0,p.t))}],
+    ticks:n>2?[{i:0,text:fdate(h[0].d)},{i:n-1,text:fdate(h[n-1].d)}]:[{i:0,text:fdate(h[0].d)},{i:n-1,text:fdate(h[n-1].d)}]}) }
+
+function txView(t){
+  const sum=Object.values(t.dl).reduce((a,b)=>a+b,0); let ic='✨',ttl='Færsla',am=skr(sum),cls=sum<0?'neg':'pos';
+  if(t.type==='in'){const c=CAT_IN[t.cat]||CAT_IN.annad;ic=c[0];ttl=c[1]}
+  else if(t.type==='out'){const c=CAT_OUT[t.cat]||CAT_OUT.annad;ic=c[0];ttl=c[1]}
+  else if(t.type==='move'){const f=Object.keys(t.dl).find(b=>t.dl[b]<0),to=Object.keys(t.dl).find(b=>t.dl[b]>0);ic='🔁';ttl=(B[f]?B[f].n:'?')+' → '+(B[to]?B[to].n:'?');am=kr(t.amt);cls=''}
+  else if(t.type==='vextir'){ic='⛄';ttl='Vextir: '+(B[Object.keys(t.dl)[0]]||{n:''}).n}
+  else if(t.type==='avoxtun'){ic=sum<0?'📉':'📈';ttl='Breyting á virði sjóða'}
+  else if(t.type==='leidr'){ic='🧮';ttl=t.cat==='upphaf'?'Upphafsstaða':'Leiðrétting'}
+  return `<div class="tx"><span class="ic" aria-hidden="true">${ic}</span><div><div class="ttl">${esc(ttl)}</div><div class="small muted">${fdate(t.d)}${t.note?' · '+esc(t.note):''}</div></div>
+    <div class="am num ${cls}">${am}${S.parent?`<br><button class="btn plain sm danger" data-a="deltx" data-v="${esc(t.id)}">Eyða</button>`:''}</div></div>`;
+}
+function vPeningar(k){
+  const m=today().slice(0,7), mt=k.tx.filter(t=>t.d.startsWith(m));
+  const inn=mt.filter(t=>t.type==='in').reduce((a,t)=>a+t.amt,0), ut=mt.filter(t=>t.type==='out').reduce((a,t)=>a+t.amt,0);
+  const vx=mt.filter(t=>t.type==='vextir'||t.type==='avoxtun').reduce((a,t)=>a+Object.values(t.dl).reduce((x,y)=>x+y,0),0);
+  return `<section class="section"><div class="spread"><h2>Peningarnir mínir</h2><button class="btn primary" data-a="newtx">+ Skrá færslu</button></div>
+    <div class="two" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><span class="small muted">Inn í mánuðinum</span><b class="num pos">${skr(inn)}</b></div>
+      <div class="stat"><span class="small muted">Eytt í mánuðinum</span><b class="num neg">${skr(-ut)}</b></div><div class="stat"><span class="small muted">Vextir og ávöxtun</span><b class="num">${skr(vx)}</b></div></div>
+    ${S.parent?`<div class="banner info"><span>Foreldrahamur</span><span class="row"><button class="btn sm" data-a="setval" data-v="sjodir">Uppfæra virði sjóða</button><button class="btn sm" data-a="setval" data-v="">Leiðrétta stöðu</button></span></div>`:''}
+    <div class="panel">${k.tx.length?k.tx.slice(0,60).map(txView).join(''):`<p class="muted">Engar færslur enn. Ýttu á „Skrá færslu“ þegar þú færð eða eyðir peningum.</p>`}</div></section>`;
+}
+function vTimavel(k){
+  const s=S.sim,r=S.cfg.rates; if(s.start===null)s.start=Math.max(0,Math.round(total(k))); if(s.rate===null)s.rate=r.sjodir;
+  return `<section class="section"><h2>🚀 Tímavélin</h2><p>Ferðastu inn í framtíðina og sjáðu hvað sparnaðurinn þinn getur orðið.</p>
+   <div class="card section">
+    <div class="field"><label for="simStart">Ég byrja með (kr.)</label><input type="number" id="simStart" inputmode="numeric" min="0" step="1000" value="${s.start}"></div>
+    <div class="field"><label for="simMonthly">Ég legg fyrir á mánuði: <span class="num" id="oMonthly"></span></label><input type="range" id="simMonthly" min="0" max="30000" step="500" value="${s.monthly}"></div>
+    <div class="field"><label for="simYears">Ég bíð í: <span class="num" id="oYears"></span></label><input type="range" id="simYears" min="1" max="50" step="1" value="${s.years}"></div>
+    <div class="field"><label for="simRate">Ávöxtun á ári: <span class="num" id="oRate"></span></label><input type="range" id="simRate" min="0" max="12" step="0.5" value="${s.rate}">
+      <div class="picks">${[['Undir koddanum',0],['Sparireikningur',r.spar],['Framtíðarreikningur',r.framtid],['Sjóðir',r.sjodir]].map(p=>`<button class="pick" data-a="preset" data-v="${p[1]}">${p[0]} ${pct(p[1])}</button>`).join('')}</div></div>
+    <label class="row"><input type="checkbox" id="simInfl" ${s.infl?'checked':''}> <span>Sýna í verðlagi dagsins (draga ${pct(r.verdbolga)} verðbólgu frá)</span></label>
+   </div>
+   <div class="card section" id="simOut"></div>
+   <p class="small muted">Þetta er útreikningur, ekki loforð. Ávöxtun sjóða sveiflast og getur líka verið neikvæð sum árin.</p></section>`;
+}
+function simCalc(){ const s=S.sim; let r=s.rate/100; if(s.infl)r=(1+r)/(1+S.cfg.rates.verdbolga/100)-1; const mr=r/12, rows=[]; let v=s.start, c=s.start;
+  rows.push({y:0,c,v}); for(let y=1;y<=s.years;y++){ for(let m=0;m<12;m++){v=v*(1+mr)+s.monthly} c+=s.monthly*12; rows.push({y,c,v}) } return rows }
+function updateSim(){
+  const out=$('#simOut'); if(!out)return; const s=S.sim,k=kid(),rows=simCalc(),end=rows[rows.length-1],gain=end.v-end.c,a=age(k);
+  $('#oMonthly').textContent=kr(s.monthly); $('#oYears').textContent=s.years+' ár'; $('#oRate').textContent=pct(s.rate);
+  const fa=a!==null?a+s.years:null, share=end.v>0?Math.round(Math.max(0,gain)/end.v*100):0, dbl=s.rate>0?Math.round(72/s.rate):null;
+  out.innerHTML=`<div><div class="muted" style="font-weight:800">Eftir ${s.years} ár áttu um</div><div class="big num">${kr(end.v)}</div>${fa!==null?`<div class="muted">Þá ertu ${fa} ${one(fa)?'árs':'ára'}.</div>`:''}</div>
+    <div class="two"><div class="stat"><span class="small muted">Þú lagðir inn</span><b class="num">${kr(end.c)}</b></div><div class="stat"><span class="small muted">Vextir og ávöxtun</span><b class="num">${skr(gain)}</b></div></div>
+    <div class="legend"><span><i class="sw" style="background:var(--c1)"></i>Þú lagðir inn</span><span><i class="sw" style="background:var(--c2)"></i>Vextir og ávöxtun</span></div>
+    <div class="chart" id="simChart"></div>
+    ${gain>0?`<p>⛄ Af hverjum 100 krónum eru <b>${share} kr.</b> sem peningarnir bjuggu til alveg sjálfir. Það eru vaxtavextir, snjóboltinn sem stækkar.</p>`:`<p>Án vaxta vaxa peningarnir bara um það sem þú leggur inn${s.infl?' og verðbólgan nagar þá':''}.</p>`}
+    ${dbl?`<p class="small muted">Reglan um 72: með ${pct(s.rate)} ávöxtun tvöfaldast peningar á um ${dbl} ${one(dbl)?'ári':'árum'}.</p>`:''}
+    <details><summary class="small" style="font-weight:800;cursor:pointer">Sjá tölurnar í töflu</summary><div class="scroll"><table class="num"><thead><tr><th>Ár</th><th>Lagt inn</th><th>Vextir</th><th>Samtals</th></tr></thead><tbody>
+    ${rows.filter(x=>s.years<=12||x.y%Math.ceil(s.years/10)===0||x.y===s.years).map(x=>`<tr><td>${x.y}</td><td>${kr(x.c)}</td><td>${kr(x.v-x.c)}</td><td>${kr(x.v)}</td></tr>`).join('')}</tbody></table></div></details>`;
+  const n=rows.length, mid=Math.round((n-1)/2), yr=new Date().getFullYear();
+  drawChart($('#simChart'),{labels:rows.map(x=>x.y===0?'Í dag':'Eftir '+x.y+' ár'),
+    series:[{name:'Þú lagðir inn',color:'--c1',values:rows.map(x=>x.c)},{name:'Vextir og ávöxtun',color:'--c2',values:rows.map(x=>Math.max(0,x.v-x.c))}],
+    ticks:[{i:0,text:String(yr)}].concat(n>2?[{i:mid,text:String(yr+rows[mid].y)}]:[],[{i:n-1,text:String(yr+s.years)}])});
+}
+function vLaera(k){ const n=Object.keys(k.lessons).length;
+  return `<section class="section"><h2>🎓 Lærðu um peninga</h2><p>Stuttar lexíur með spurningum. Hver lexía gefur 50 XP. Þú hefur klárað <b>${n} af ${LESSONS.length}</b>.</p>
+    <div class="prog" aria-hidden="true"><i style="width:${n/LESSONS.length*100}%"></i></div>
+    <div class="grid2">${LESSONS.map(l=>`<button class="lesson ${k.lessons[l.id]?'done':''}" data-a="lesson" data-v="${l.id}"><span class="em" aria-hidden="true">${l.e}</span><span><b>${l.t}</b><span class="small muted">${k.lessons[l.id]?'✓ Lokið':'+50 XP'}</span></span></button>`).join('')}</div></section>`;
+}
+function vMerki(k){ const lv=level(k.xp), got=BADGES.filter(b=>b[3](k)).length;
+  return `<section class="section"><h2>🏆 Merkin mín</h2><p>Þú hefur safnað <b>${got} af ${BADGES.length}</b> merkjum. Merki fást fyrir að spara, læra og sýna þolinmæði.</p>
+    <div class="badges">${BADGES.map(b=>{const on=b[3](k);return `<div class="badge ${on?'':'off'}"><span class="em" aria-hidden="true">${b[0]}</span><b>${b[1]}</b><span class="small muted">${on?'Komið!':b[2]}</span></div>`}).join('')}</div>
+    <h2>Stigin</h2><p class="muted small">Stigin heita eftir dýrunum á íslensku myntinni.</p>
+    <div class="panel section">${LEVELS.map((l,i)=>`<div class="spread" style="${i>lv.i?'opacity:.5':''}"><span class="level"><span class="coin" aria-hidden="true">${l[1]}</span>${l[2]} <span class="muted small">(${l[1]} kr. peningurinn)</span></span><span class="num small">${i<=lv.i?'✓ ':''}${l[0]} XP</span></div>`).join('')}</div></section>`;
+}
+
+/* ---------- modals ---------- */
+function modal(html){ const m=$('#modal'); m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; m.hidden=false; const f=m.querySelector('input:not([type=hidden]),select'); if(f&&!('ontouchstart' in window))f.focus() }
+function closeModal(){ $('#modal').hidden=true; $('#modal').innerHTML=''; S.draft=null }
+const mhead=t=>`<div class="spread"><h2>${t}</h2><button class="x" data-a="close" aria-label="Loka">✕</button></div>`;
+const opts=(keys,sel)=>keys.map(b=>`<option value="${b}" ${b===sel?'selected':''}>${B[b].n}</option>`).join('');
+function grab(){ const d=S.draft; if(!d)return; document.querySelectorAll('#modal [data-f]').forEach(el=>{d[el.dataset.f]=el.type==='checkbox'?el.checked:el.value}) }
+
+function mTx(){ const d=S.draft,k=kid(),cats=d.type==='in'?CAT_IN:CAT_OUT;
+  modal(mhead('Skrá færslu')+`
+   <div class="seg">${[['in','Ég fékk'],['out','Ég eyddi'],['move','Flytja']].map(t=>`<button data-a="txtype" data-v="${t[0]}" aria-pressed="${d.type===t[0]}">${t[1]}</button>`).join('')}</div>
+   <div class="field"><label for="fAmt">Upphæð (kr.)</label><input type="number" id="fAmt" data-f="amt" inputmode="numeric" min="1" step="1" value="${esc(d.amt)}"></div>
+   ${d.type==='in'?`<div class="field"><label for="fTo">Hvert fara peningarnir?</label><select id="fTo" data-f="to">${opts(BK,d.to)}</select></div>`:''}
+   ${d.type==='out'?`<div class="field"><label for="fFrom">Hvaðan?</label><select id="fFrom" data-f="from">${opts(['veski','spar'],d.from)}</select><span class="small muted">Í Veski: ${kr(k.buckets.veski)} · Á Sparireikningi: ${kr(k.buckets.spar)}</span></div>`:''}
+   ${d.type==='move'?`<div class="two"><div class="field"><label for="fFrom">Úr</label><select id="fFrom" data-f="from">${opts(BK,d.from)}</select></div><div class="field"><label for="fTo">Í</label><select id="fTo" data-f="to">${opts(BK,d.to)}</select></div></div>`:''}
+   ${d.type!=='move'?`<div class="field"><span class="lab">${d.type==='in'?'Hvaðan komu þeir?':'Í hvað?'}</span><div class="picks">${Object.keys(cats).map(c=>`<button class="pick" data-a="txcat" data-v="${c}" aria-pressed="${d.cat===c}">${cats[c][0]} ${cats[c][1]}</button>`).join('')}</div></div>`:''}
+   <div class="two"><div class="field"><label for="fNote">Athugasemd</label><input type="text" id="fNote" data-f="note" maxlength="60" value="${esc(d.note)}"></div>
+   <div class="field"><label for="fDate">Dagsetning</label><input type="date" id="fDate" data-f="d" max="${today()}" value="${esc(d.d)}"></div></div>
+   ${d.err?`<p class="err">${esc(d.err)}</p>`:''}
+   <button class="btn primary" data-a="savetx">Vista færslu</button>`);
+}
+function saveTx(){ grab(); const d=S.draft,k=kid(),amt=Math.round(num(d.amt)); let dl={},cat=d.cat;
+  const date=/^\d{4}-\d{2}-\d{2}$/.test(d.d)&&d.d<=today()?d.d:today();
+  const fail=m=>{d.err=m;mTx()};
+  if(amt<=0)return fail('Sláðu inn upphæð.');
+  if(d.type==='in'){ dl[d.to]=amt; if(!CAT_IN[cat])cat='annad' }
+  else{ if(!B[d.from])return;
+    if(d.from==='framtid'&&!S.parent&&!(age(k)>=18))return fail('Framtíðarreikningurinn er læstur þar til þú verður 18 ára.');
+    if(amt>k.buckets[d.from])return fail('Það eru bara '+kr(k.buckets[d.from])+' þar.');
+    if(d.type==='out'){ dl[d.from]=-amt; if(!CAT_OUT[cat])cat='annad' }
+    else{ if(d.from===d.to)return fail('Veldu tvo ólíka staði.'); dl[d.from]=-amt; dl[d.to]=amt; cat='' } }
+  const saving=d.type!=='out'&&d.to!=='veski';
+  closeModal();
+  mutate(k=>{ addTx(k,{d:date,type:d.type,amt,dl,cat,note:String(d.note||'').slice(0,60)}); if(saving){rain('🪙');return saveXp(k)} return '' });
+}
+function mGoal(){ const d=S.draft; modal(mhead('Nýtt markmið')+`
+   <div class="field"><label for="gName">Hvað langar þig í?</label><input type="text" id="gName" data-f="name" maxlength="40" value="${esc(d.name)}"></div>
+   <div class="field"><label for="gTarget">Hvað kostar það? (kr.)</label><input type="number" id="gTarget" data-f="target" inputmode="numeric" min="1" value="${esc(d.target)}"></div>
+   <div class="field"><span class="lab">Mynd</span><div class="picks">${GOAL_E.map(e=>`<button class="pick av" data-a="gemoji" data-v="${e}" aria-pressed="${d.emoji===e}">${e}</button>`).join('')}</div></div>
+   ${d.err?`<p class="err">${esc(d.err)}</p>`:''}<button class="btn primary" data-a="savegoal">Vista markmið</button>`) }
+function mLesson(){ const d=S.draft,l=LESSONS.find(x=>x.id===d.id),k=kid(),q=l.q[d.qi];
+  modal(mhead(l.e+' '+l.t)+(d.step==='read'?`<p>${l.p}</p><button class="btn primary" data-a="quiz">Áfram í spurningar</button>`
+   :d.step==='done'?`<p style="font-size:1.2rem;font-weight:800">🎉 Vel gert! ${d.first?'Þú fékkst 50 XP.':'Þú kunnir þetta enn.'}</p><button class="btn primary" data-a="close">Loka</button>`
+   :`<p class="small muted">Spurning ${d.qi+1} af ${l.q.length}</p><h3>${q[0]}</h3>${d.order.map(i=>`<button class="opt ${d.wrong.includes(i)?'no':''}" data-a="answer" data-v="${i}" ${d.wrong.includes(i)?'disabled':''}>${q[i]}</button>`).join('')}
+     ${d.wrong.length?`<p class="err">Ekki alveg. Prófaðu aftur!</p>`:''}`)) }
+const shuffle=()=>[1,2,3].sort(()=>Math.random()-.5);
+function mPin(){ const set=!S.cfg.pin, d=S.draft; modal(mhead('Foreldrar')+`
+   <p>${set?'Veldu fjögurra stafa leyninúmer. Það opnar stillingar, leiðréttingar og eyðingu færslna.':'Sláðu inn leyninúmer foreldra.'}</p>
+   <div class="field"><label for="pPin">Leyninúmer</label><input type="password" id="pPin" data-f="pin" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+   ${d.err?`<p class="err">${esc(d.err)}</p>`:''}<button class="btn primary" data-a="pinok">${set?'Vista leyninúmer':'Opna'}</button>`) }
+function mSettings(){ const r=S.cfg.rates, ids=Object.keys(S.kids); S.draft=S.draft||{kind:'settings'};
+  modal(mhead('Stillingar foreldra')+`
+   <div class="section"><h3>Börn</h3>${ids.map(id=>`<div class="spread"><span><span aria-hidden="true">${S.kids[id].avatar}</span> <b>${esc(S.kids[id].name)}</b>${S.kids[id].demo?' <span class="small muted">(sýnidæmi)</span>':''}</span>
+     <span class="row"><button class="btn sm" data-a="editkid" data-v="${esc(id)}">Breyta</button><button class="btn sm danger" data-a="delkid" data-v="${esc(id)}">${S.draft.del===id?'Ertu viss? Eyða':'Eyða'}</button></span></div>`).join('')||'<p class="muted">Ekkert barn skráð enn.</p>'}
+     <div><button class="btn primary" data-a="editkid" data-v="">+ Bæta við barni</button></div></div>
+   <div class="section"><h3>Vextir og verðbólga (% á ári)</h3><p class="small muted">Þetta eru dæmi. Settu inn tölurnar frá ykkar banka. Krónutré áætlar vexti mánaðarlega, svo leiðréttið stöðuna eftir bankayfirliti þegar þarf.</p>
+     <div class="two">${[['spar','Sparireikningur'],['framtid','Framtíðarreikningur'],['sjodir','Sjóðir (vænt ávöxtun)'],['verdbolga','Verðbólga']].map(x=>`<div class="field"><label for="r_${x[0]}">${x[1]}</label><input type="number" id="r_${x[0]}" data-f="${x[0]}" min="0" max="30" step="0.1" value="${r[x[0]]}"></div>`).join('')}</div>
+     <div class="field"><label for="r_pin">Nýtt leyninúmer (4 tölustafir, má sleppa)</label><input type="password" id="r_pin" data-f="pin" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+     ${S.draft.err?`<p class="err">${esc(S.draft.err)}</p>`:''}
+     <div class="row"><button class="btn primary" data-a="savecfg">Vista stillingar</button><button class="btn" data-a="lock">Læsa foreldraham</button></div></div>`) }
+function mKid(){ const d=S.draft; modal(mhead(d.id?'Breyta barni':'Nýtt barn')+`
+   <div class="two"><div class="field"><label for="kName">Nafn</label><input type="text" id="kName" data-f="name" maxlength="30" value="${esc(d.name)}"></div>
+   <div class="field"><label for="kYear">Fæðingarár</label><input type="number" id="kYear" data-f="birthYear" inputmode="numeric" min="2000" max="${new Date().getFullYear()}" value="${esc(d.birthYear)}"></div></div>
+   <div class="field"><span class="lab">Dýr</span><div class="picks">${AV.map(a=>`<button class="pick av" data-a="kav" data-v="${a}" aria-pressed="${d.avatar===a}">${a}</button>`).join('')}</div></div>
+   ${d.id?'':`<div class="section"><h3>Staðan í dag (kr.)</h3><div class="two">${BK.map(b=>`<div class="field"><label for="k_${b}">${B[b].e} ${B[b].n}</label><input type="number" id="k_${b}" data-f="${b}" inputmode="numeric" min="0" value="${esc(d[b])}"></div>`).join('')}</div></div>`}
+   ${d.err?`<p class="err">${esc(d.err)}</p>`:''}<button class="btn primary" data-a="savekid">Vista</button>`) }
+function mSetVal(){ const d=S.draft,k=kid(); modal(mhead(d.fixed?'Uppfæra virði sjóða':'Leiðrétta stöðu')+`
+   <p class="small muted">${d.fixed?'Sláðu inn hvað sjóðirnir og hlutabréfin eru virði í dag. Munurinn er skráður sem hækkun eða lækkun.':'Sláðu inn rétta stöðu samkvæmt bankanum.'}</p>
+   ${d.fixed?'':`<div class="field"><label for="vB">Reikningur</label><select id="vB" data-f="b">${opts(BK,d.b)}</select></div>`}
+   <div class="field"><label for="vAmt">Ný staða (kr.)</label><input type="number" id="vAmt" data-f="amt" inputmode="numeric" min="0" value="${esc(d.amt)}"></div>
+   <p class="small muted">Núna: ${BK.map(b=>B[b].n+' '+kr(k.buckets[b])).join(' · ')}</p>
+   <button class="btn primary" data-a="saveval">Vista</button>`) }
+
+/* ---------- effects ---------- */
+let toastT; function toast(m){ const t=$('#toast'); t.textContent=m; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>{t.hidden=true},4200) }
+function rain(e){ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(let i=0;i<14;i++){ const d=document.createElement('div'); d.className='drop'; d.textContent=e; d.style.left=(5+Math.random()*90)+'%'; d.style.fontSize=(20+Math.random()*18)+'px'; d.style.animationDelay=(Math.random()*.5)+'s'; document.body.appendChild(d); setTimeout(()=>d.remove(),2300) } }
+
+/* ---------- example child ---------- */
+function makeDemo(){
+  const now=new Date(), td=iso(now), b={veski:0,spar:0,framtid:0,sjodir:0}, tx=[], hist=[]; let n=0;
+  const ds=(m,day)=>iso(new Date(now.getFullYear(),now.getMonth()-m,day));
+  const add=(d,type,amt,dl,cat,note)=>{ if(d>td)return; for(const k in dl)b[k]+=dl[k]; tx.push({id:'d'+(n++),d,type,amt:Math.abs(amt),dl,cat:cat||'',note:note||''}) };
+  const mv=[1.1,-.3,1.9,.7,-1.4,3.1,1.2,-.6,2.4,.9,-2.1,1.8];
+  add(ds(11,1),'leidr',150000,{framtid:150000},'upphaf','Framtíðarreikningur'); add(ds(11,1),'leidr',60000,{sjodir:60000},'upphaf','Vísitölusjóður');
+  for(let m=11;m>=0;m--){
+    add(ds(m,1),'in',3000,{veski:3000},'vasa','');
+    add(ds(m,3),'move',1500,{veski:-1500,spar:1500},'','');
+    if(m%3===1)add(ds(m,9),'in',1200,{veski:1200},'dosir','Fór með dósir í Endurvinnsluna');
+    if(m===7){ add(ds(m,14),'in',10000,{veski:10000},'gjof','Afmælisgjöf frá ömmu og afa'); add(ds(m,15),'move',7000,{veski:-7000,framtid:7000},'','') }
+    if(m%2===0)add(ds(m,12),'out',900,{veski:-900},'nammi',''); else add(ds(m,17),'out',1400,{veski:-1400},'gaman','Bíó með vinum');
+    if(m>0){ const s=Math.round(b.spar*.04/12), f=Math.round(b.framtid*.06/12), a=Math.round(b.sjodir*mv[m]/100);
+      if(s)add(ds(m,28),'vextir',s,{spar:s},'',''); add(ds(m,28),'vextir',f,{framtid:f},'',''); add(ds(m,28),'avoxtun',a,{sjodir:a},'','');
+      hist.push({d:ds(m,28),t:b.veski+b.spar+b.framtid+b.sjodir}) }
+  }
+  hist.push({d:td,t:b.veski+b.spar+b.framtid+b.sjodir});
+  return {name:'Lóa',avatar:'🦊',birthYear:now.getFullYear()-11,demo:true,buckets:b,tx:tx.reverse(),goals:[{id:'g1',name:'Nýtt hjól',emoji:'🚲',target:45000,done:false}],
+    xp:215,lessons:{vextir:true,vaxtavextir:true},flags:{},ic:3,lastInterest:td.slice(0,7),hist,lastSaveXp:''};
+}
+
+/* ---------- events ---------- */
+const ACT={
+  tab(v){ location.hash=v },
+  kid(v){ if(S.kids[v]){S.cur=v;lsSet('kt:cur',v);S.sim.start=null;render()} },
+  close(){ closeModal() },
+  demo(){ const id='demo'; S.kids[id]=normKid(makeDemo()); S.cur=id; saveKid(id); render() },
+  parent(){ if(S.parent){S.draft=null;mSettings()} else {S.draft={kind:'pin'};mPin()} },
+  pinok(){ grab(); const p=String(S.draft.pin||'');
+    if(!S.cfg.pin){ if(!/^\d{4}$/.test(p)){S.draft.err='Leyninúmerið þarf að vera fjórir tölustafir.';return mPin()} S.cfg.pin=p; saveCfg() }
+    else if(p!==S.cfg.pin){S.draft.err='Rangt leyninúmer.';return mPin()}
+    S.parent=true; S.draft=null; render(); mSettings() },
+  lock(){ S.parent=false; closeModal(); render() },
+  savecfg(){ grab(); const d=S.draft; ['spar','framtid','sjodir','verdbolga'].forEach(x=>{S.cfg.rates[x]=Math.min(30,Math.max(0,num(String(d[x]).replace(',','.'))))});
+    if(d.pin){ if(!/^\d{4}$/.test(d.pin)){d.err='Leyninúmerið þarf að vera fjórir tölustafir.';return mSettings()} S.cfg.pin=d.pin }
+    saveCfg(); S.sim.rate=null; closeModal(); render(); toast('Stillingar vistaðar') },
+  editkid(v){ const k=S.kids[v]; S.draft=k?{kind:'kid',id:v,name:k.name,birthYear:k.birthYear||'',avatar:k.avatar}:{kind:'kid',id:'',name:'',birthYear:'',avatar:AV[0],veski:'',spar:'',framtid:'',sjodir:''}; mKid() },
+  kav(v){ grab(); S.draft.avatar=v; mKid() },
+  savekid(){ grab(); const d=S.draft, name=String(d.name||'').trim(); if(!name){d.err='Sláðu inn nafn.';return mKid()}
+    const by=Math.round(num(d.birthYear))||null;
+    if(d.id){ const k=S.kids[d.id]; k.name=name.slice(0,30); k.birthYear=by; k.avatar=d.avatar; saveKid(d.id); S.draft=null; render(); return mSettings() }
+    const id='k'+uid(), k=normKid({name,birthYear:by,avatar:d.avatar});
+    BK.forEach(b=>{ const a=Math.round(Math.max(0,num(d[b]))); if(a)addTx(k,{d:today(),type:'leidr',amt:a,dl:{[b]:a},cat:'upphaf',note:B[b].n}) });
+    snap(k); S.kids[id]=k; S.cur=id; lsSet('kt:cur',id); saveKid(id); closeModal(); render(); toast('Velkomin, '+k.name+'! Tréð þitt er komið í mold.') },
+  delkid(v){ if(S.draft.del!==v){S.draft.del=v;return mSettings()} delete S.kids[v]; persist('kids/'+v,null); S.draft={kind:'settings'}; render(); mSettings() },
+  newtx(){ S.draft={kind:'tx',type:'in',amt:'',to:'veski',from:'veski',cat:'vasa',note:'',d:today()}; mTx() },
+  txtype(v){ grab(); const d=S.draft; d.type=v; d.err=''; d.cat=v==='in'?'vasa':'nammi'; if(v==='move'){d.from='veski';d.to='spar'} if(v==='out')d.from='veski'; if(v==='in')d.to='veski'; mTx() },
+  txcat(v){ grab(); S.draft.cat=v; mTx() },
+  savetx(){ saveTx() },
+  deltx(v){ mutate(k=>{ const i=k.tx.findIndex(t=>t.id===v); if(i<0)return ''; const t=k.tx[i]; for(const b in t.dl)k.buckets[b]-=t.dl[b]; k.tx.splice(i,1); return 'Færslu eytt' }) },
+  setval(v){ const k=kid(); S.draft={kind:'val',fixed:v==='sjodir',b:v||'veski',amt:v?Math.round(k.buckets[v]):''}; mSetVal() },
+  saveval(){ grab(); const d=S.draft,b=d.fixed?'sjodir':d.b; if(!B[b]||d.amt==='')return; const nv=Math.max(0,Math.round(num(d.amt))); closeModal();
+    mutate(k=>{ const diff=nv-k.buckets[b]; if(!diff)return ''; addTx(k,{d:today(),type:d.fixed?'avoxtun':'leidr',amt:Math.abs(diff),dl:{[b]:diff},cat:'',note:''});
+      return d.fixed?(diff>0?'Sjóðirnir hækkuðu um '+kr(diff):'Sjóðirnir lækkuðu um '+kr(-diff)+' Sveiflur eru eðlilegar.'):'Staða leiðrétt' }) },
+  interest(){ mutate(k=>{ const p=pendingInterest(k); if(!p.sum)return ''; ['spar','framtid'].forEach(b=>{ if(p[b])addTx(k,{d:today(),type:'vextir',amt:p[b],dl:{[b]:p[b]},cat:'',note:''}) });
+      k.lastInterest=today().slice(0,7); k.ic++; k.xp+=10; rain('🪙'); return 'Þú fékkst '+kr(p.sum)+' í vexti! +10 XP' }) },
+  newgoal(){ S.draft={kind:'goal',name:'',target:'',emoji:GOAL_E[0]}; mGoal() },
+  gemoji(v){ grab(); S.draft.emoji=v; mGoal() },
+  savegoal(){ grab(); const d=S.draft,name=String(d.name||'').trim(),target=Math.round(num(d.target)); if(!name||target<=0){d.err='Skrifaðu hvað þig langar í og hvað það kostar.';return mGoal()}
+    closeModal(); mutate(k=>{ if(k.goals.length<12)k.goals.push({id:uid(),name:name.slice(0,40),emoji:d.emoji,target,done:false}); return '' }) },
+  delgoal(v){ mutate(k=>{ k.goals=k.goals.filter(g=>g.id!==v); return '' }) },
+  lesson(v){ if(!LESSONS.some(l=>l.id===v))return; S.draft={kind:'lesson',id:v,step:'read',qi:0,wrong:[],order:shuffle()}; mLesson() },
+  quiz(){ S.draft.step='quiz'; mLesson() },
+  answer(v){ const d=S.draft,l=LESSONS.find(x=>x.id===d.id); v=Number(v);
+    if(v!==1){ if(!d.wrong.includes(v))d.wrong.push(v); return mLesson() }
+    if(d.qi<l.q.length-1){ d.qi++; d.wrong=[]; d.order=shuffle(); return mLesson() }
+    const first=!kid().lessons[l.id]; d.step='done'; d.first=first; const keep=S.draft;
+    if(first){ mutate(k=>{k.lessons[l.id]=true;k.xp+=50;return ''}); rain('⭐') }
+    S.draft=keep; mLesson() },
+  preset(v){ S.sim.rate=num(v); const el=$('#simRate'); if(el)el.value=S.sim.rate; simTouched(); updateSim() }
+};
+function simTouched(){ const k=kid(); if(k&&!k.flags.timavel){ k.flags.timavel=true; saveKid(S.cur); toast('Nýtt merki: 🚀 Tímaflakkari') } }
+document.addEventListener('click',e=>{ const el=e.target.closest('[data-a]'); if(el){ const f=ACT[el.dataset.a]; if(f){e.preventDefault();f(el.dataset.v)} return }
+  if(e.target.id==='modal')closeModal() });
+document.addEventListener('input',e=>{ const id=e.target.id, s=S.sim;
+  if(id==='simStart')s.start=Math.max(0,num(e.target.value)); else if(id==='simMonthly')s.monthly=num(e.target.value); else if(id==='simYears')s.years=Math.max(1,num(e.target.value));
+  else if(id==='simRate')s.rate=num(e.target.value); else if(id==='simInfl')s.infl=e.target.checked; else return;
+  updateSim() });
+document.addEventListener('change',e=>{ if(/^sim(Monthly|Years|Rate|Infl)$/.test(e.target.id))simTouched() });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#modal').hidden)closeModal() });
+let rsT; window.addEventListener('resize',()=>{ clearTimeout(rsT); rsT=setTimeout(()=>{ if(S.loaded&&S.cur){ if(S.tab==='heim')chartHist(kid()); if(S.tab==='timavel')updateSim() } },150) });
+boot();
+</script>
